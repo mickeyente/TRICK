@@ -1,0 +1,14 @@
+{
+  "name": "mickeystrick-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-runtime-config.js",
+    "dev": "http-server . -p 3000 -a 0.0.0.0 -c-1",
+    "start": "http-server . -p 3000 -a 0.0.0.0 -c-1",
+    "smoke": "node -e \"const http=require('http'); const req=http.get('http://localhost:3000',res=>{console.log('status',res.statusCode); process.exit(res.statusCode===200?0:1);}); req.on('error',err=>{console.error(err.message); process.exit(1);});\""
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

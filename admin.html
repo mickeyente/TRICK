@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Upload (Protected)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 24px auto;
+      padding: 0 14px;
+      line-height: 1.4;
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 10px 14px;
+      cursor: pointer;
+      background: #111;
+      color: #fff;
+    }
+
+    #logoutBtn {
+      display: none;
+      background: #444;
+      margin-bottom: 10px;
+    }
+
+    .status {
+      min-height: 20px;
+      color: #666;
+    }
+
+    .status.error {
+      color: #c52121;
+    }
+  </style>
+</head>
+<body>
+  <h2>Upload Beat</h2>
+
+  <div class="card" id="authCard">
+    <h3>Admin Access</h3>
+    <p>Enter password to unlock uploads in this browser session.</p>
+    <form id="authForm">
+      <input type="password" id="adminPassword" placeholder="Admin Password" required>
+      <button type="submit">Unlock</button>
+    </form>
+    <p id="authStatus" class="status"></p>
+  </div>
+
+  <button type="button" id="logoutBtn">Logout</button>
+
+  <div class="card" id="uploadCard" style="display:none;">
+    <form id="uploadForm">
+      <input type="text" id="title" placeholder="Title" required>
+      <input type="text" id="bpm" placeholder="BPM" required>
+      <input type="text" id="key" placeholder="Key" required>
+      <input type="text" id="genre" placeholder="Genre" required>
+      <input type="text" id="price" placeholder="Price" required>
+
+      <input type="file" id="cover" required>
+      <input type="file" id="beat" required>
+
+      <button type="submit">Upload</button>
+    </form>
+  </div>
+
+  <div id="uploadResult"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="frontend/js/supabase.js"></script>
+
+  <script>
+    const ADMIN_PASSWORD = "change-this-admin-password";
+    const ADMIN_UNLOCK_KEY = "mickey_admin_unlocked";
+
+    const authCard = document.getElementById("authCard");
+    const authForm = document.getElementById("authForm");
+    const authStatus = document.getElementById("authStatus");
+    const uploadCard = document.getElementById("uploadCard");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function lockAdmin() {
+      sessionStorage.removeItem(ADMIN_UNLOCK_KEY);
+      authCard.style.display = "block";
+      uploadCard.style.display = "none";
+      logoutBtn.style.display = "none";
+      authStatus.textContent = "";
+      authStatus.className = "status";
+    }
+
+    function unlockAdmin() {
+      sessionStorage.setItem(ADMIN_UNLOCK_KEY, "true");
+      authCard.style.display = "none";
+      uploadCard.style.display = "block";
+      logoutBtn.style.display = "inline-block";
+    }
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const enteredPassword = document.getElementById("adminPassword").value;
+
+      if (enteredPassword === ADMIN_PASSWORD) {
+        unlockAdmin();
+        authForm.reset();
+        return;
+      }
+
+      authStatus.textContent = "Incorrect password.";
+      authStatus.className = "status error";
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      lockAdmin();
+    });
+
+    if (sessionStorage.getItem(ADMIN_UNLOCK_KEY) === "true") {
+      unlockAdmin();
+    } else {
+      lockAdmin();
+    }
+
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      if (sessionStorage.getItem(ADMIN_UNLOCK_KEY) !== "true") {
+        alert("Admin page is locked.");
+        return;
+      }
+
+      const result = document.getElementById("uploadResult");
+      result.innerHTML = "";
+
+      const title = document.getElementById("title").value;
+      const bpm = document.getElementById("bpm").value;
+      const key = document.getElementById("key").value;
+      const genre = document.getElementById("genre").value;
+      const price = document.getElementById("price").value;
+
+      const coverFile = document.getElementById("cover").files[0];
+      const beatFile = document.getElementById("beat").files[0];
+
+      if (!coverFile || !beatFile) {
+        alert("Select both a cover image and a beat file.");
+        return;
+      }
+
+      const coverPath = `covers/${Date.now()}-${coverFile.name}`;
+      const { error: coverError } = await window.db.storage
+        .from("covers")
+        .upload(coverPath, coverFile);
+
+      if (coverError) {
+        console.error("Cover upload failed:", coverError);
+        alert("Cover upload failed.");
+        return;
+      }
+
+      const { data: coverPublicUrl } = window.db.storage
+        .from("covers")
+        .getPublicUrl(coverPath);
+
+      const cover_url = coverPublicUrl.publicUrl;
+
+      const beatPath = `beats/${Date.now()}-${beatFile.name}`;
+      const { error: beatError } = await window.db.storage
+        .from("beats")
+        .upload(beatPath, beatFile);
+
+      if (beatError) {
+        console.error("Beat upload failed:", beatError);
+        alert("Beat upload failed.");
+        return;
+      }
+
+      const { data: beatPublicUrl } = window.db.storage
+        .from("beats")
+        .getPublicUrl(beatPath);
+
+      const preview_url = beatPublicUrl.publicUrl;
+
+      alert("Uploaded successfully!");
+      result.innerHTML = `
+        <h3>Uploaded Asset URLs</h3>
+        <p>Copy these into your frontend beat list.</p>
+        <p><strong>Title:</strong> ${title}</p>
+        <p><strong>BPM:</strong> ${bpm}</p>
+        <p><strong>Key:</strong> ${key}</p>
+        <p><strong>Genre:</strong> ${genre}</p>
+        <p><strong>Price:</strong> ${price}</p>
+        <p><strong>Cover URL:</strong> <a href="${cover_url}" target="_blank">${cover_url}</a></p>
+        <p><strong>Preview URL:</strong> <a href="${preview_url}" target="_blank">${preview_url}</a></p>
+      `;
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>

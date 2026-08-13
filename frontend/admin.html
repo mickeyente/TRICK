@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MICKEYSTRICK Admin Upload</title>
+  <style>
+    :root {
+      --bg: #0f0f10;
+      --panel: #171719;
+      --panel-border: #27272b;
+      --text: #f3f3f5;
+      --muted: #b8b8bf;
+      --accent: #6c5ce7;
+      --accent-hover: #5a4bd6;
+      --danger: #ff7878;
+      --ok: #86efac;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Montserrat", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1a1a22 0%, var(--bg) 45%);
+      color: var(--text);
+      padding: 24px 14px;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      background: rgba(23, 23, 25, 0.9);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.18);
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.2;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .manage-label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #9fa3c7;
+      opacity: 0.9;
+      margin-right: 2px;
+    }
+
+    .topbar a,
+    .topbar button {
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.02);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+    }
+
+    .topbar a:hover,
+    .topbar button:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(255,255,255,0.14);
+      color: #f5f5f7;
+    }
+
+    .topbar button {
+      cursor: pointer;
+    }
+
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .topbar button:hover {
+      background: #202027;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid #31313a;
+      background: #121216;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      background: var(--accent);
+      color: white;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    #status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    #status.error {
+      color: var(--danger);
+    }
+
+    #status.success {
+      color: var(--ok);
+    }
+
+    #result {
+      margin-top: 14px;
+      background: #121216;
+      border: 1px solid #2f2f35;
+      border-radius: 8px;
+      padding: 12px;
+      display: none;
+    }
+
+    #result p {
+      font-size: 12px;
+      line-height: 1.45;
+      margin: 4px 0;
+      word-break: break-all;
+    }
+
+    #result a {
+      color: #9ca0ff;
+    }
+
+    .auth-note {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 18px 0 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--panel-border);
+      background: rgba(255,255,255,0.02);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: white;
+      border-color: transparent;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .beat-manager {
+      margin-top: 8px;
+    }
+
+    .beat-manager h2 {
+      margin-bottom: 12px;
+      font-size: 20px;
+    }
+
+    .beat-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .beat-row {
+      display: grid;
+      grid-template-columns: 72px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      background: #121216;
+      border: 1px solid #2f2f35;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .beat-row img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #2f2f35;
+    }
+
+    .beat-row h4 {
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .beat-row p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .view-btn,
+    .delete-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .view-btn {
+      background: #2d4f8a;
+    }
+
+    .view-btn:hover {
+      background: #375ea7;
+    }
+
+    .delete-btn {
+      background: #5b1f2f;
+    }
+
+    .delete-btn:hover {
+      background: #70283d;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .inline-row input {
+      flex: 1;
+    }
+
+    .beat-search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0 12px;
+    }
+
+    .beat-search-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .beat-search-row button {
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <script src="js/runtime-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="js/supabase.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>Upload New Beat</h1>
+      <div class="topbar-actions">
+        <span class="manage-label">Manage Beats</span>
+        <a href="index.html">Back to Storefront</a>
+        <button type="button" id="refreshListBtn" class="icon-button" title="Refresh beats" aria-label="Refresh beats">↻</button>
+        <button type="button" id="logoutBtn" style="display:none;">Logout</button>
+      </div>
+    </div>
+
+    <div class="card" id="authCard">
+      <p class="sub">Admin access required.</p>
+      <p class="auth-note">Enter the admin password to unlock upload tools for this browser session.</p>
+
+      <form id="authForm">
+        <div class="full">
+          <label for="adminPassword">Admin Password</label>
+          <input type="password" id="adminPassword" autocomplete="current-password" required />
+        </div>
+
+        <div class="full">
+          <button type="submit">Unlock Admin</button>
+        </div>
+      </form>
+
+      <p id="authStatus"></p>
+    </div>
+
+    <div class="card" id="uploadCard" style="display:none;">
+      <p class="sub">Each successful upload creates a new beat record that appears as a new card on the frontend.</p>
+
+      <div class="admin-tabs">
+        <button type="button" class="tab-btn active" data-tab="beatsTab">Uploaded Beats</button>
+        <button type="button" class="tab-btn" data-tab="uploadTab">Upload Beat</button>
+      </div>
+
+      <div class="tab-panel active" id="beatsTab">
+        <div class="beat-manager">
+          <h2>Uploaded Beats</h2>
+          <div class="beat-search-row">
+            <input type="text" id="beatSearchInput" placeholder="Search by beat name" />
+            <button type="button" id="beatSearchBtn">Search</button>
+          </div>
+          <div id="uploadedBeatList" class="beat-list">
+            <p style="color: var(--muted); font-size: 13px;">Loading uploaded beats...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="uploadTab">
+        <form id="uploadForm">
+          <div class="full">
+            <label for="beatId">Beat ID (Optional, for editing)</label>
+            <input type="text" id="beatId" placeholder="Leave empty to create a new beat" />
+          </div>
+
+          <div>
+            <label for="title">Title</label>
+            <input type="text" id="title" required />
+          </div>
+
+          <div>
+            <label for="price">Price</label>
+            <input type="text" id="price" placeholder="$20 / ₦15,000" required />
+          </div>
+
+          <div>
+            <label for="bpm">BPM</label>
+            <input type="number" id="bpm" min="1" step="1" required />
+          </div>
+
+          <div>
+            <label for="key">Key</label>
+            <input type="text" id="key" placeholder="F Minor" required />
+          </div>
+
+          <div class="full">
+            <label for="genre">Genre</label>
+            <input type="text" id="genre" placeholder="Trap / Afrobeats" required />
+          </div>
+
+          <div class="full">
+            <label for="featured">Featured Beat</label>
+            <input type="checkbox" id="featured" style="width:auto; margin-right:8px;" />
+            <span style="font-size:12px; color:var(--muted);">Show this beat as featured on the homepage.</span>
+          </div>
+
+          <div>
+            <label for="cover">Cover Image</label>
+            <input type="file" id="cover" accept="image/*" required />
+          </div>
+
+          <div>
+            <label for="beat">Beat Audio</label>
+            <input type="file" id="beat" accept="audio/*" required />
+          </div>
+
+          <div class="full">
+            <button type="submit" id="submitBtn">Upload Beat</button>
+          </div>
+        </form>
+      </div>
+
+      <p id="status"></p>
+
+      <div id="result">
+        <p><strong>Beat saved successfully.</strong></p>
+        <p id="resultTitle"></p>
+        <p id="resultCover"></p>
+        <p id="resultPreview"></p>
+      </div>
+    </div>
+  </div>
+  <script src="js/upload.js"></script>
+</body>
+</html>

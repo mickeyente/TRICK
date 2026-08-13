@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MICKEYSTRICK | Beats</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/runtime-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="https://unpkg.com/wavesurfer.js"></script>
+</head>
+
+<body>
+  <div class="modal" id="buyModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+
+      <h2 id="modalTitle">Beat Name</h2>
+
+      <div class="license-box">
+        <h3>Basic License</h3>
+        <ul>
+          <li>✔ MP3 + WAV</li>
+          <li>✔ Up to 10,000 streams</li>
+          <li>✔ Non-exclusive</li>
+          <li>❌ No resale</li>
+        </ul>
+      </div>
+
+      <h3 class="modal-price" id="modalPrice">$20 / ₦15,000</h3>
+
+      <button class="pay-btn" onclick="proceedToWhatsApp(modalTitle.textContent, modalPrice.textContent)">Proceed to
+        Payment</button>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <h1>MICKEYSTRICK</h1>
+    <p><a href="admin.html">Admin Upload</a></p>
+  </header>
+
+  <main class="container">
+    <h2>🔥 Latest Beats</h2>
+
+    <div class="beats-grid" id="beatsGrid">
+      <!-- Beats injected by JS -->
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 MICKEYSTRICK</p>
+  </footer>
+
+  <script src="js/supabase.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/beats.js"></script>
+</body>
+
+</html>

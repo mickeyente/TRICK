@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: mickeystrick-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_COVER_BUCKET
+        value: covers
+      - key: SUPABASE_BEAT_BUCKET
+        value: beats
+      - key: SUPABASE_COVER_FOLDER
+        value: covers
+      - key: SUPABASE_BEAT_FOLDER
+        value: beats
+      - key: DELETE_BEAT_PASSWORD
+        sync: false

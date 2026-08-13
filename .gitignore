@@ -1,0 +1,12 @@
+backend/node_modules/
+frontend/node_modules/
+node_modules/
+
+backend/.env
+frontend/.env
+.env
+
+.vercel/
+frontend/.vercel/
+
+New WinRAR ZIP archive.zip
